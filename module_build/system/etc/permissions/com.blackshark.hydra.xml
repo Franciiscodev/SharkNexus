@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <!-- Registro isolado do framework proprietário Hydra (Black Shark) -->
+    <library name="com.blackshark.hydra"
+             file="/system/framework/hydra.jar" />
+</permissions>

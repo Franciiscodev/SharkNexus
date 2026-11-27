@@ -1,0 +1,7 @@
+id=sharkspace_hyperos_port
+name=Shark Nexus (HyperOS)
+version=v2.2-nexus
+versionCode=24
+author=@frcdev / @Shark (Shark Nexus)
+description=Shark Nexus (Black Shark Gaming Suite p/ HyperOS 1-4 / Android 14-17, 64-bit-only & 16 KB ELF): GameLauncher (splash encadeado SHARK NEXUS + mascote System Info + botao Shark Stream na navbar + Shortcut Settings atualizado com iPad 4:3, Hunt Mode, Bypass, Live RTMP, PC Stream, Scripts e novo CleanRAM + Pro Tools) + GameDock v29 (banner de jogo com mascote Shark Nexus + HUD e GameConfig unificado) + BlackSharkStream Add-on (RTMP/RTMPS + Wireless ADB) + Moba Line 3-em-1 + Performance Compass + Shark Time 64-bit + shark_rootd.sh v2.0.4.
+updateJson=https://raw.githubusercontent.com/Franciiscodev/sharknexus/main/update.json

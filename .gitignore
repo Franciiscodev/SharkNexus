@@ -1,0 +1,48 @@
+# ==============================================================================
+# Shark Nexus for HyperOS — .gitignore (Module-Only GitHub Repository)
+# Keeps ONLY: README.md, CHANGELOG.md, update.json, .gitignore,
+#             image/shark_nexus.jpg, image/screenshots/, and module_build/
+# ==============================================================================
+
+# 1. Raw device dumps, quarantined libs & reverse-engineering workspace
+shark_dump/
+workspace/
+logs/
+
+# 2. Private signing keys & built archives (publish .zip via GitHub Releases!)
+*.jks
+*.keystore
+*.pk8
+*.pem
+*.zip
+
+# 3. Raw design assets (keep ONLY README hero banner & showcase screenshots)
+icons/
+navbar.png
+image/*
+!image/shark_nexus.jpg
+!image/screenshots/
+!image/screenshots/**
+
+# 4. Internal development rules, plans, logs & build docs
+.agents/
+.geminiignore
+GEMINI.md
+DESIGN_SYSTEM.md
+PATCH_LOG.md
+GUIDE.md
+FUTURE_ROADMAP.md
+FUTURE_PORT_ROADMAP.md
+new_gaming_features.md
+prompt.md
+
+# 5. OS, editor & temporary files
+.DS_Store
+**/.DS_Store
+._*
+*.bak
+*.tmp
+*.log
+*.swp
+.idea/
+.vscode/
