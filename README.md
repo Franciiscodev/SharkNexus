@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="image/shark_nexus.png" alt="Shark Nexus for HyperOS" width="100%" />
+  <img src="image/shark_nexus.png" alt="Shark Nexus for HyperOS" width="200" />
 </p>
 
 <h1 align="center">Shark Nexus for HyperOS</h1>
