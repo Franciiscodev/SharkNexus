@@ -4,23 +4,25 @@
 #             image/shark_nexus.jpg, image/screenshots/, and module_build/
 # ==============================================================================
 
-# 1. Raw device dumps, quarantined libs & reverse-engineering workspace
+# 1. Raw device dumps, quarantined libs, native build tree & reverse-engineering workspace
 shark_dump/
 workspace/
 logs/
+android_framefx/
 
-# 2. Private signing keys & built archives (publish .zip via GitHub Releases!)
+# 2. Private signing keys, v4 signatures & built archives (publish .zip via GitHub Releases!)
 *.jks
 *.keystore
 *.pk8
 *.pem
 *.zip
+*.idsig
 
 # 3. Raw design assets (keep ONLY README hero banner & showcase screenshots)
 icons/
 navbar.png
 image/*
-!image/shark_nexus.jpg
+!image/shark_nexus.png
 !image/screenshots/
 !image/screenshots/**
 

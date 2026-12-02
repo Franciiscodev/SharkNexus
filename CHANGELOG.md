@@ -1,5 +1,38 @@
 # Shark Nexus for HyperOS — Changelog
 
+## `v2.5-nexus` (`versionCode: 28`)
+
+### Shark Nexus Graphics Engine (`v0.8`)
+- **Depth-Aware 3D FX (Vulkan):** Added 4 real-time Z-buffer shaders powered by Lapis Depth capture — **`Depth AO`** (ambient occlusion), **`Depth Fog`**, **`Auto-Focus Bokeh DoF`**, and **`Depth Outlines`** — each with live intensity and contextual parameter sliders, combinable freely with 3D LUTs, presets, and Stage B filters.
+- **MSAA Depth Support & Adreno Optimization:** Added `2× / 4× MSAA` depth sampling (`sampler2DMS`) plus mid-frame depth snapshot support and half-resolution depth export (4× less GPU bandwidth on Adreno 650/735), unlocking **`LAPIS DEPTH ✓`** in games like GRID Autosport.
+- **Snapdragon SGSR 2 Temporal:** Added temporal anti-aliased upscaling (`Off | SGSR 1 | SGSR 2`) using Luwes / hardware motion vectors, 5-tap Fast Lanczos reconstruction, and `3×3` variance clamping.
+- **Unified Splitscreen & Retro CRT Refinement:** `Splitscreen Before / After` now covers Stage B screen-space effects (`Old Film`, `Retro CRT`, `Halftone`, `Vignette`, `Film Grain`) in addition to Stage A, Depth FX, and SGSR 2, with a crisp `1 px` `#00D766` green divider line. `Retro CRT` pixel scaling was refined for clean readability at all intensities.
+- **Daemon & UI (`shark_rootd.sh v2.3.0`, `GameDock v31`):** Added allowlisted `AFME_DEPTH_FX` control, `lapis=depth` live telemetry (`LAPIS DEPTH ✓`), boot failsafes, and updated `System Info` to `v2.5-nexus` / `Graphics Engine v0.8`.
+
+---
+
+## `v2.4-nexus` (`versionCode: 27`)
+
+### Shark Nexus Graphics Engine (`v0.7-beta`)
+- **Lapis HUD-Clean Vulkan:** Integrated real-time Vulkan scene classification (`liblapis_rs.a`) to separate the 3D scene from the HUD — applying Frame Generation and Stage A filters cleanly to the 3D world while keeping UI/minimap/text crisp with zero ghosting (`LAPIS HUD-CLEAN ✓`).
+- **Luwes Optical Flow & True Interpolation on Vulkan:** Ported the 4-level optical-flow engine to Vulkan alongside OpenGL ES, supporting both low-latency Extrapolation and smooth bidirectional True Interpolation.
+- **3D LUT Color Grading (`.cube`) + 6 Kelir Stylised Shaders:** Added 4 built-in `17³` 3D LUTs (`Teal / Orange`, `Cyberpunk`, `Warm Film`, `Tactical`), custom `.cube` file loading from `/sdcard/SharkNexus/LUTs/`, and 6 stylised shaders (`Tilt-Shift`, `Painterly`, `Watercolor`, `Old Film`, `Retro CRT`, `Halftone`).
+- **Crash-Safety Sentinel & Anti-Flicker Sync:** Added per-feature crash guards that auto-bypass failing features on next launch, plus Vulkan↔GLES semaphore pool synchronization fixing menu flicker with combined filters + Splitscreen.
+
+---
+
+## `v2.3.1-nexus` (`versionCode: 26`)
+- **Dedicated `Frame Gen` HUD Tile (`GameDock v30`):** Added a custom Black Shark vector tile in the in-game HUD with 1-tap toggle, live FPS label, and a long-press **Shark Nexus Graphics** quick modal.
+- **Cleaner `Display` Tab:** Removed legacy duplicate `Color Enhancement` card in favor of the GPU Live Filters stack.
+- **`144 Hz` & Live Stats Fixes (`shark_rootd.sh v2.1.1`):** Improved display refresh detection on HyperOS 4 / Android 17 tablets (`144 Hz` on `muyu`) and reliable `AFME-STATS` telemetry polling.
+
+---
+
+## `v2.3-nexus` (`versionCode: 25`)
+- **Initial Shark Nexus Graphics Engine (`v0.6`):** Introduced per-game opt-in Vulkan OEM + OpenGL ES Zygisk Frame Generation (`2×–4×`), **Snapdragon SGSR 1**, **Anisotropic Filtering (`2×–16×`)**, **Texture LOD Bias**, **3D Adaptive VRS**, **11-Stage GPU Live Filters** (`Vivid`, `HDR Gaming`, `Night Vision`, `Cinema`, `Colorblind`, `Custom`, `Splitscreen`), GPU clock floor, and anti-cheat reminder banners.
+
+---
+
 ## `v2.2-nexus` (`versionCode: 24`)
 
 ### Visual Identity & Navigation

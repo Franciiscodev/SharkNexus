@@ -1,9 +1,10 @@
 #!/system/bin/sh
-# Shark Nexus (JoyUI -> HyperOS 1-4 / Android 14-17) — Magisk / KernelSU / SukiSU Modular Installer (v2.1-nexus)
+# Shark Nexus (JoyUI -> HyperOS 1-4 / Android 14-17) — Magisk / KernelSU / SukiSU Modular Installer (v2.5-nexus)
 
 ui_print "================================================"
-ui_print "  Shark Nexus for HyperOS (v2.1-nexus)          "
+ui_print "  Shark Nexus for HyperOS (v2.5-nexus)          "
 ui_print "  Android 14-17 | 64-bit-Only | 16 KB ELF Ready "
+ui_print "  Graphics Engine v0.8 (DepthFX + SGSR2 + Lapis)"
 ui_print "  Credits: TG @frcdev  |  QQ @Shark             "
 ui_print "================================================"
 
@@ -44,7 +45,7 @@ choose_yes_default() {
   return 0
 }
 
-ui_print "- Installing Core Suite: hydra.jar, GameLauncher (System Info), GameDock v28 (HUD CleanRAM + Display/Touch/Audio/Network/Companion Hub), Moba Line 3-in-1 (Scout Mode), Bullet Comments, shark_touch_helper.dex & shark_rootd.sh v1.9..."
+ui_print "- Installing Core Suite: hydra.jar, GameLauncher (System Info + Pro Tools), GameDock v31 (HUD Frame Gen + Clean Display Suite), Moba Line 3-in-1 (Scout Mode), Bullet Comments, shark_touch_helper.dex & shark_rootd.sh v2.3.0..."
 
 # Selecao modular de add-ons pesados (em modo nao-interativo instala tudo em 5s)
 if [ -d "$MODPATH/system/priv-app/BlackSharkPerformanceMaster" ]; then
@@ -78,6 +79,13 @@ if [ -d "$MODPATH/system/priv-app/BlackSharkStream" ]; then
   fi
 fi
 
+# [SHARK-PATCH] v2.5-nexus (Fase 16C / v0.8): Optional Shark Nexus Graphics Engine (Vulkan+GLES FG, Lapis Depth/HUD-Clean, Depth FX, SGSR 2 Temporal, 3D LUT & Kelir FX)
+if [ -d "$MODPATH/afme_vulkan" ] || [ -d "$MODPATH/afme_gles" ]; then
+  if ! choose_yes_default "Install Shark Nexus Graphics Engine v0.8 (VK+GLES FG, Lapis Depth, Depth FX, SGSR 2 & 3D LUT ~1.4 MB)?"; then
+    rm -rf "$MODPATH/afme_vulkan" "$MODPATH/afme_gles" "$MODPATH/zygisk"
+  fi
+fi
+
 # [SHARK-PATCH] v1.7-hyperos4: BlackSharkDiscovery is now 100% pure 64-bit-only compatible (zero 32-bit .so libs)
 
 # Permissoes seguras padrao Magisk/KSU/SukiSU
@@ -85,13 +93,18 @@ set_perm_recursive "$MODPATH" 0 0 0755 0644
 set_perm_recursive "$MODPATH/system/priv-app" 0 0 0755 0644
 set_perm_recursive "$MODPATH/system/framework" 0 0 0755 0644
 set_perm_recursive "$MODPATH/system/etc/permissions" 0 0 0755 0644
+[ -d "$MODPATH/afme_vulkan" ] && set_perm_recursive "$MODPATH/afme_vulkan" 0 0 0755 0644 u:object_r:system_lib_file:s0
+[ -d "$MODPATH/afme_gles" ] && set_perm_recursive "$MODPATH/afme_gles" 0 0 0755 0644 u:object_r:system_lib_file:s0
+[ -d "$MODPATH/zygisk" ] && set_perm_recursive "$MODPATH/zygisk" 0 0 0755 0644
+[ -f "$MODPATH/post-fs-data.sh" ] && set_perm "$MODPATH/post-fs-data.sh" 0 0 0755
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/shark_rootd.sh" 0 0 0755
 [ -f "$MODPATH/shark_touch_helper.dex" ] && set_perm "$MODPATH/shark_touch_helper.dex" 0 0 0644
 
 ui_print "------------------------------------------------"
 ui_print "  Core Patch + LSPosed recommended on HyperOS.  "
-ui_print "  KernelSU / SukiSU Ultra: disable 'Unmount     "
-ui_print "  modules' for com.blackshark.* if apps crash.  "
-ui_print "  Bypass Charging includes 5-layer failsafe.    "
+ui_print "  KernelSU / SukiSU Ultra: enable Zygisk Next / "
+ui_print "  ReZygisk for OpenGL ES Frame Generation, and  "
+ui_print "  disable 'Unmount modules' for com.blackshark.*"
+ui_print "  Bypass Charging + Graphics Engine failsafes ON"
 ui_print "================================================"

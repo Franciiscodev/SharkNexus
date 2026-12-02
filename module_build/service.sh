@@ -20,6 +20,39 @@ settings put secure accessibility_display_inversion_enabled 0 >/dev/null 2>&1
 # [SHARK-PATCH] v2.0-phase9a: Failsafe de boot para Wireless ADB (#09) e HyperOS Edge-Gesture Lock (#07)
 setprop service.adb.tcp.port -1 2>/dev/null
 settings put secure gb_boosting 0 >/dev/null 2>&1
+# [SHARK-PATCH] v2.3-nexus (Fase 15): Belt-and-suspenders AFME Graphics Engine boot failsafe (always start disarmed)
+[ -x /data/adb/ksud ] && /data/adb/ksud umount remove /product/lib64 2>/dev/null
+rm -f /data/misc/framefx/armed/* 2>/dev/null
+RESETPROP="/data/adb/ksu/bin/resetprop"
+[ -x "$RESETPROP" ] || RESETPROP="$(command -v resetprop 2>/dev/null)"
+if [ -n "$RESETPROP" ]; then
+  "$RESETPROP" debug.vulkan.layers ""
+  "$RESETPROP" debug.gles.layers ""
+  "$RESETPROP" persist.sys.afme.enable "0"
+  "$RESETPROP" persist.sys.afme.app ""
+  "$RESETPROP" persist.sys.afme.filter "0"
+  "$RESETPROP" persist.sys.afme.filter.live "0"
+  "$RESETPROP" persist.sys.afme.lut "0"
+  "$RESETPROP" persist.sys.afme.hud_clean "0"
+  "$RESETPROP" persist.sys.afme.depth_fx "0"
+else
+  setprop debug.vulkan.layers "" 2>/dev/null
+  setprop debug.gles.layers "" 2>/dev/null
+  setprop persist.sys.afme.enable "0" 2>/dev/null
+  setprop persist.sys.afme.app "" 2>/dev/null
+  setprop persist.sys.afme.filter "0" 2>/dev/null
+  setprop persist.sys.afme.filter.live "0" 2>/dev/null
+  setprop persist.sys.afme.lut "0" 2>/dev/null
+  setprop persist.sys.afme.hud_clean "0" 2>/dev/null
+  setprop persist.sys.afme.depth_fx "0" 2>/dev/null
+fi
+if [ -f "$MODDIR/afme_gles/libAFME_layer.so" ] && [ ! -f /data/local/debug/gles/libAFME_layer.so ]; then
+  mkdir -p /data/local/debug/gles /data/misc/framefx/armed 2>/dev/null
+  chmod 0755 /data/local/debug /data/local/debug/gles /data/misc/framefx /data/misc/framefx/armed 2>/dev/null
+  cp -f "$MODDIR/afme_gles/libAFME_layer.so" /data/local/debug/gles/libAFME_layer.so 2>/dev/null
+  chmod 0644 /data/local/debug/gles/libAFME_layer.so 2>/dev/null
+  chcon u:object_r:system_lib_file:s0 /data/local/debug/gles/libAFME_layer.so 2>/dev/null
+fi
 
 while [ "$(getprop sys.boot_completed)" != "1" ]; do
   sleep 2
