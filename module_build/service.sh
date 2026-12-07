@@ -22,7 +22,9 @@ setprop service.adb.tcp.port -1 2>/dev/null
 settings put secure gb_boosting 0 >/dev/null 2>&1
 # [SHARK-PATCH] v2.3-nexus (Fase 15): Belt-and-suspenders AFME Graphics Engine boot failsafe (always start disarmed)
 [ -x /data/adb/ksud ] && /data/adb/ksud umount remove /product/lib64 2>/dev/null
+[ -x /data/adb/ksud ] && /data/adb/ksud umount remove /product/lib64/vulkan 2>/dev/null
 rm -f /data/misc/framefx/armed/* 2>/dev/null
+[ -d /data/misc/framefx/armed ] && chmod 0700 /data/misc/framefx/armed 2>/dev/null
 RESETPROP="/data/adb/ksu/bin/resetprop"
 [ -x "$RESETPROP" ] || RESETPROP="$(command -v resetprop 2>/dev/null)"
 if [ -n "$RESETPROP" ]; then
@@ -48,7 +50,8 @@ else
 fi
 if [ -f "$MODDIR/afme_gles/libAFME_layer.so" ] && [ ! -f /data/local/debug/gles/libAFME_layer.so ]; then
   mkdir -p /data/local/debug/gles /data/misc/framefx/armed 2>/dev/null
-  chmod 0755 /data/local/debug /data/local/debug/gles /data/misc/framefx /data/misc/framefx/armed 2>/dev/null
+  chmod 0755 /data/local/debug /data/local/debug/gles /data/misc/framefx 2>/dev/null
+  chmod 0700 /data/misc/framefx/armed 2>/dev/null
   cp -f "$MODDIR/afme_gles/libAFME_layer.so" /data/local/debug/gles/libAFME_layer.so 2>/dev/null
   chmod 0644 /data/local/debug/gles/libAFME_layer.so 2>/dev/null
   chcon u:object_r:system_lib_file:s0 /data/local/debug/gles/libAFME_layer.so 2>/dev/null
@@ -62,6 +65,34 @@ sleep 5
 # [SHARK-PATCH] v2.0-phase9b: Failsafe obrigatorio de boot para Dynamic Downscaler / iPad View (#01/#02)
 wm size reset >/dev/null 2>&1
 wm density reset >/dev/null 2>&1
+
+# [SHARK-PATCH] v2.6-nexus Rev.4: Start shark_rootd.sh IMMEDIATELY after boot_completed
+# (before the ~65 sequential pm/appops Binder calls across 9 APKs, which can stall 15-30s after
+# package_cache invalidation and leave UI reporting "Daemon Standby / não iniciado").
+if [ -f "$MODDIR/shark_touch_helper.dex" ]; then
+  chmod 0644 "$MODDIR/shark_touch_helper.dex" 2>/dev/null
+fi
+if [ -f "$MODDIR/bin/shark_telemd" ]; then
+  chmod 0755 "$MODDIR/bin/shark_telemd" 2>/dev/null
+fi
+start_shark_rootd() {
+  [ -f "$MODDIR/shark_rootd.sh" ] || return 0
+  chmod 0755 "$MODDIR/shark_rootd.sh" 2>/dev/null
+  if [ -f /dev/shark_rootd.pid ]; then
+    rpid=""
+    read -r rpid < /dev/shark_rootd.pid 2>/dev/null
+    case "$rpid" in
+      ''|*[!0-9]*) ;;
+      *) [ -d "/proc/$rpid" ] && return 0 ;;
+    esac
+  fi
+  if command -v nohup >/dev/null 2>&1; then
+    nohup /system/bin/sh "$MODDIR/shark_rootd.sh" </dev/null >/dev/null 2>&1 &
+  else
+    /system/bin/sh "$MODDIR/shark_rootd.sh" </dev/null >/dev/null 2>&1 &
+  fi
+}
+start_shark_rootd
 
 for pkg in \
   com.blackshark.gamelauncher \
@@ -86,10 +117,7 @@ for pkg in \
   fi
 done
 
-if pm path com.blackshark.gamelauncher >/dev/null 2>&1; then
-  pm grant com.blackshark.gamelauncher android.permission.ACCESS_FINE_LOCATION 2>/dev/null
-  pm grant com.blackshark.gamelauncher android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
-fi
+# [SHARK-PATCH] v2.7-nexus: Removed unnecessary LOCATION grants for com.blackshark.gamelauncher
 
 if pm path com.blackshark.gamedock >/dev/null 2>&1; then
   appops set com.blackshark.gamedock GET_USAGE_STATS allow 2>/dev/null
@@ -130,17 +158,11 @@ if pm path com.blackshark.bsperipheral >/dev/null 2>&1; then
   pm grant com.blackshark.bsperipheral android.permission.BLUETOOTH_SCAN 2>/dev/null
   pm grant com.blackshark.bsperipheral android.permission.BLUETOOTH_CONNECT 2>/dev/null
   pm grant com.blackshark.bsperipheral android.permission.BLUETOOTH_ADVERTISE 2>/dev/null
-  pm grant com.blackshark.bsperipheral android.permission.READ_PHONE_STATE 2>/dev/null
-  pm grant com.blackshark.bsperipheral android.permission.RECORD_AUDIO 2>/dev/null
   pm grant com.blackshark.bsperipheral android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null
 fi
 
 if pm path com.blackshark.performancemaster >/dev/null 2>&1; then
   appops set com.blackshark.performancemaster GET_USAGE_STATS allow 2>/dev/null
-  pm grant com.blackshark.performancemaster android.permission.READ_PHONE_STATE 2>/dev/null
-  pm grant com.blackshark.performancemaster android.permission.ACCESS_FINE_LOCATION 2>/dev/null
-  pm grant com.blackshark.performancemaster android.permission.ACCESS_COARSE_LOCATION 2>/dev/null
-  pm grant com.blackshark.performancemaster android.permission.ACCESS_BACKGROUND_LOCATION 2>/dev/null
 fi
 
 if pm path com.blackshark.stream >/dev/null 2>&1; then
@@ -150,11 +172,5 @@ if pm path com.blackshark.stream >/dev/null 2>&1; then
   pm grant com.blackshark.stream android.permission.POST_NOTIFICATIONS 2>/dev/null
 fi
 
-# [SHARK-PATCH] Inicia daemon root hardware (Bypass Charging + Game Mode CPU/GPU + Display/Touch/Network/CleanRAM v1.9)
-if [ -f "$MODDIR/shark_touch_helper.dex" ]; then
-  chmod 0644 "$MODDIR/shark_touch_helper.dex" 2>/dev/null
-fi
-if [ -f "$MODDIR/shark_rootd.sh" ]; then
-  chmod 0755 "$MODDIR/shark_rootd.sh" 2>/dev/null
-  nohup /system/bin/sh "$MODDIR/shark_rootd.sh" >/dev/null 2>&1 &
-fi
+# [SHARK-PATCH] v2.6-nexus Rev.4: Belt-and-suspenders check that shark_rootd.sh is running after grants complete
+start_shark_rootd

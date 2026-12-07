@@ -1,7 +1,7 @@
 id=sharkspace_hyperos_port
 name=Shark Nexus (HyperOS)
-version=v2.5-nexus
-versionCode=28
+version=v2.7-nexus
+versionCode=31
 author=@frcdev / @Shark (Shark Nexus)
-description=Shark Nexus (Black Shark Gaming Suite p/ HyperOS 1-4 / Android 14-17, 64-bit-only & 16 KB ELF): Shark Nexus Graphics Engine v0.8 (Frame Gen Vulkan + OpenGL ES 2x-4x com Luwes Optical Flow & True Interpolation, Lapis Rust HUD-Clean + Depth Buffer 3D em Vulkan, Depth-Aware Kelir FX [Depth AO, Depth Fog, Auto-Focus Bokeh DoF, Outlines], SGSR 1 & SGSR 2 Temporal, 3D LUT .cube + 4 presets, 6 Shaders Estilizados Kelir, Splitscreen Stage A+B com divisor verde, Crash-Safety Sentinel, AF 16x, LOD Bias, Adaptive 3D VRS e 17-Stage Live Filters) + GameDock v31 + GameLauncher + BlackSharkStream + Moba Line 3-em-1 + Performance Compass + Shark Time 64-bit + shark_rootd.sh v2.3.0.
+description=Black Shark gaming suite and real-time Graphics Engine for HyperOS (Android 14-17): GameDock, Frame Generation, Live Filters, Bypass Charging & Shark Stream.
 updateJson=https://raw.githubusercontent.com/Franciiscodev/sharknexus/main/update.json

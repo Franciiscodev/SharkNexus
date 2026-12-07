@@ -1,11 +1,11 @@
 #!/system/bin/sh
-# Shark Nexus (JoyUI -> HyperOS 1-4 / Android 14-17) — Magisk / KernelSU / SukiSU Modular Installer (v2.5-nexus)
+# Shark Nexus (JoyUI -> HyperOS 1-4 / Android 14-17) — Magisk / KernelSU / SukiSU Modular Installer (v2.7-nexus)
 
 ui_print "================================================"
-ui_print "  Shark Nexus for HyperOS (v2.5-nexus)          "
+ui_print "  Shark Nexus for HyperOS (v2.7-nexus)          "
 ui_print "  Android 14-17 | 64-bit-Only | 16 KB ELF Ready "
-ui_print "  Graphics Engine v0.8 (DepthFX + SGSR2 + Lapis)"
-ui_print "  Credits: TG @frcdev  |  QQ @Shark             "
+ui_print "  EN/PT/ZH i18n | Privacy-Hardened | C++ Telemd "
+ui_print "  Credits: TG @frcdev  |  @Shark                "
 ui_print "================================================"
 
 if [ "$ARCH" != "arm64" ]; then
@@ -45,7 +45,7 @@ choose_yes_default() {
   return 0
 }
 
-ui_print "- Installing Core Suite: hydra.jar, GameLauncher (System Info + Pro Tools), GameDock v31 (HUD Frame Gen + Clean Display Suite), Moba Line 3-in-1 (Scout Mode), Bullet Comments, shark_touch_helper.dex & shark_rootd.sh v2.3.0..."
+ui_print "- Installing Core Suite: Shark Nexus Lobby, GameDock, Moba Line + Scout Mode, Bullet Comments & root services..."
 
 # Selecao modular de add-ons pesados (em modo nao-interativo instala tudo em 5s)
 if [ -d "$MODPATH/system/priv-app/BlackSharkPerformanceMaster" ]; then
@@ -79,10 +79,31 @@ if [ -d "$MODPATH/system/priv-app/BlackSharkStream" ]; then
   fi
 fi
 
-# [SHARK-PATCH] v2.5-nexus (Fase 16C / v0.8): Optional Shark Nexus Graphics Engine (Vulkan+GLES FG, Lapis Depth/HUD-Clean, Depth FX, SGSR 2 Temporal, 3D LUT & Kelir FX)
+# [SHARK-PATCH] v2.6-nexus: Auto-detect Snapdragon/Adreno GPU; skip Graphics Engine on Mali/Pixel/Exynos while preserving legacy Color Enhancement
+IS_ADRENO=0
+if [ -d /sys/class/kgsl/kgsl-3d0 ]; then
+  IS_ADRENO=1
+else
+  egl_prop="$(getprop ro.hardware.egl 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+  hw_prop="$(getprop ro.hardware 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+  soc_prop="$(getprop ro.soc.manufacturer 2>/dev/null | tr '[:upper:]' '[:lower:]')"
+  case "$egl_prop" in *adreno*) IS_ADRENO=1 ;; esac
+  case "$hw_prop" in *qcom*|*qualcomm*) IS_ADRENO=1 ;; esac
+  case "$soc_prop" in *qti*|*qualcomm*) IS_ADRENO=1 ;; esac
+  case "$egl_prop" in *mali*|*powervr*|*immortalis*) IS_ADRENO=0 ;; esac
+fi
+
 if [ -d "$MODPATH/afme_vulkan" ] || [ -d "$MODPATH/afme_gles" ]; then
-  if ! choose_yes_default "Install Shark Nexus Graphics Engine v0.8 (VK+GLES FG, Lapis Depth, Depth FX, SGSR 2 & 3D LUT ~1.4 MB)?"; then
+  if [ "$IS_ADRENO" -ne 1 ]; then
+    ui_print " "
+    ui_print "- Non-Adreno GPU detected — skipping Shark Nexus Graphics Engine (native Color Enhancement preserved)."
     rm -rf "$MODPATH/afme_vulkan" "$MODPATH/afme_gles" "$MODPATH/zygisk"
+    rm -f /data/local/debug/gles/libAFME_layer.so 2>/dev/null
+  else
+    if ! choose_yes_default "Install Shark Nexus Graphics Engine (Frame Gen, SGSR 2, Live Filters & 3D LUT ~1.4 MB)?"; then
+      rm -rf "$MODPATH/afme_vulkan" "$MODPATH/afme_gles" "$MODPATH/zygisk"
+      rm -f /data/local/debug/gles/libAFME_layer.so 2>/dev/null
+    fi
   fi
 fi
 
@@ -95,11 +116,17 @@ set_perm_recursive "$MODPATH/system/framework" 0 0 0755 0644
 set_perm_recursive "$MODPATH/system/etc/permissions" 0 0 0755 0644
 [ -d "$MODPATH/afme_vulkan" ] && set_perm_recursive "$MODPATH/afme_vulkan" 0 0 0755 0644 u:object_r:system_lib_file:s0
 [ -d "$MODPATH/afme_gles" ] && set_perm_recursive "$MODPATH/afme_gles" 0 0 0755 0644 u:object_r:system_lib_file:s0
-[ -d "$MODPATH/zygisk" ] && set_perm_recursive "$MODPATH/zygisk" 0 0 0755 0644
+[ -d "$MODPATH/zygisk" ] && set_perm_recursive "$MODPATH/zygisk" 0 0 0755 0755 u:object_r:system_lib_file:s0
 [ -f "$MODPATH/post-fs-data.sh" ] && set_perm "$MODPATH/post-fs-data.sh" 0 0 0755
 set_perm "$MODPATH/service.sh" 0 0 0755
 set_perm "$MODPATH/shark_rootd.sh" 0 0 0755
+[ -d "$MODPATH/shark_rootd.d" ] && set_perm_recursive "$MODPATH/shark_rootd.d" 0 0 0755 0644
+[ -d "$MODPATH/bin" ] && set_perm_recursive "$MODPATH/bin" 0 0 0755 0755
 [ -f "$MODPATH/shark_touch_helper.dex" ] && set_perm "$MODPATH/shark_touch_helper.dex" 0 0 0644
+
+# [SHARK-PATCH] v2.6-nexus: Invalidate stale PackageManager cache for BlackShark* priv-apps so updated APKs
+# are always re-parsed on boot (KernelSU Hybrid Mount / EROFS images can expose epoch mtimes older than package_cache)
+rm -rf /data/system/package_cache/*/BlackShark* /data/system/package_cache/*/com.blackshark.* 2>/dev/null
 
 ui_print "------------------------------------------------"
 ui_print "  Core Patch + LSPosed recommended on HyperOS.  "

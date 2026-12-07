@@ -1,6 +1,6 @@
 {
-  "version": "v2.5-nexus",
-  "versionCode": 28,
-  "zipUrl": "https://github.com/Franciiscodev/sharknexus/releases/download/v2.5-nexus/SharkNexus-HyperOS-v2.5.zip",
+  "version": "v2.7-nexus",
+  "versionCode": 31,
+  "zipUrl": "https://github.com/Franciiscodev/sharknexus/releases/download/v2.7-nexus/SharkNexus-HyperOS-v2.7.zip",
   "changelog": "https://raw.githubusercontent.com/Franciiscodev/sharknexus/main/CHANGELOG.md"
 }
