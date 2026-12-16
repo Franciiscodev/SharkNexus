@@ -5,10 +5,10 @@
 <h1 align="center">Shark Nexus for HyperOS</h1>
 
 <p align="center">
-  <a href="https://github.com/Franciiscodev/sharknexus/releases"><img src="https://img.shields.io/badge/version-v2.7--nexus-00D766?style=for-the-badge" alt="Version v2.7-nexus" /></a>
+  <a href="https://github.com/Franciiscodev/sharknexus/releases"><img src="https://img.shields.io/badge/version-v2.8--nexus-00D766?style=for-the-badge" alt="Version v2.8-nexus" /></a>
   <a href="#compatibility"><img src="https://img.shields.io/badge/HyperOS-1%20%7C%202%20%7C%203%20%7C%204-2979FF?style=for-the-badge" alt="HyperOS 1-4" /></a>
   <a href="#compatibility"><img src="https://img.shields.io/badge/Android-14%20%E2%80%93%2017-3DDC84?style=for-the-badge" alt="Android 14-17" /></a>
-  <a href="#features"><img src="https://img.shields.io/badge/Languages-EN%20%7C%20PT--BR%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-1F2428?style=for-the-badge" alt="Languages" /></a>
+  <a href="#features"><img src="https://img.shields.io/badge/Languages-EN%20%7C%20PT--BR%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20RU-1F2428?style=for-the-badge" alt="Languages" /></a>
   <a href="https://t.me/sharknexus"><img src="https://img.shields.io/badge/Telegram-t.me%2Fsharknexus-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram Channel" /></a>
 </p>
 
@@ -33,7 +33,7 @@ It stays clean and non-invasive: your system Settings, Security Center, and Hype
 ### Gaming Lobby & In-Game Overlay (`GameDock`)
 - **Non-Blocking Corner Swipe:** Swipe inward from the top corners inside any game without blocking top-corner buttons.
 - **Per-Game Profiles (`GameConfig`):** Tune **Performance** (`Eco`, `Balanced`, `SolarCore`, `Ludicrous`), **Refresh Rate (`60–144 Hz`)**, **Resolution Scale**, **iPad 4:3 View**, **Touch Sensitivity & Edge-Gesture Lock**, **Audio EQ**, and **Network Priority** per game.
-- **Tactical Tools:** Floating crosshair & MOBA line guides, **Scout Mode** center-screen zoom lens, **Hunt Mode** high-contrast filters, **Bullet Comments** floating notifications, and **CleanRAM**.
+- **Tactical Tools & Next-Gen HUD:** Floating crosshair & MOBA line guides, **Scout Mode** center-screen zoom lens, **Hunt Mode** high-contrast filters, upgraded **Telemetry HUD** (`Pill`, `Bar`, `Rings`, `Graph` with `10+` live metrics), **Shark Time** instant replay (`480p–Native`, `30–120 FPS`, Game/Mic mix), **Bullet Comments**, and **CleanRAM**.
 
 ### Shark Nexus Graphics Engine *(Snapdragon / Adreno)*
 Strictly opt-in per game (zero overhead where disabled) and automatically skipped on non-Adreno devices (keeping native Color Enhancement on MediaTek, Pixel, and Exynos):
@@ -43,13 +43,13 @@ Strictly opt-in per game (zero overhead where disabled) and automatically skippe
 - **Built-In Safety:** Automatic crash protection disables any misbehaving effect on the next launch.
 
 > [!TIP]
-> On newer Snapdragon devices with **Adreno 7xx** GPUs (such as Snapdragon 8 Gen 2 / 3 / 8s Gen 3), choose **`Motion`** or **`Luwes`** as the Frame Generation method for best stability.
+> **Smart Auto Mode:** On **Adreno 7xx+** GPUs (Snapdragon 8 Gen 2 / 3 / 8s Gen 3 / 8s Gen 4), **`Auto`** now automatically routes to **`Motion`** (with **`Luwes`** fallback) for crash-free Frame Generation across both Vulkan and OpenGL ES.
 
 ### Power, Streaming & Utilities
-- **Bypass Charging:** Power your device directly from the charger while gaming to reduce heat and battery wear, with battery floor, thermal auto-bypass, and automatic shutoff on exit, unplug, or reboot.
+- **Bypass Charging:** Power your device directly from the charger while gaming to reduce heat and battery wear (supports HyperOS `qcom-battery` and Xiaomi MCA `SM8735+` stock kernels), with battery floor, thermal auto-bypass, and automatic shutoff on exit, unplug, or reboot.
 - **Shark Stream:** Stream directly to **YouTube, Twitch, Kick, or OBS** in up to `1080p60` with internal game audio, or launch 1-tap **Wireless PC Stream** (`scrcpy`).
 - **System Info & Custom Scripts:** Live CPU/GPU/RAM/battery dashboard in the lobby, up to 4 custom scripts in-game, and built-in GitHub update checks.
-- **Trilingual & Privacy-First:** Automatically follows your system language (**English**, **Português**, **简体中文**) with unnecessary Contacts, Phone, Call Log, and Location permission requests removed.
+- **Multi-Language & Privacy-First:** Automatically follows your system language (**English**, **Português**, **简体中文**, **Русский**) with unnecessary Contacts, Phone, Call Log, and Location permission requests removed.
 
 ---
 
@@ -59,8 +59,8 @@ Two packages are published on [**GitHub Releases**](https://github.com/Franciisc
 
 | Edition | File | Size | Includes |
 | :--- | :--- | :---: | :--- |
-| **Lite *(Recommended)*** | `SharkNexus-HyperOS-v2.7-Lite.zip` | ~139 MB | Complete Shark Nexus suite **without Shark Chan** |
-| **Full** | `SharkNexus-HyperOS-v2.7.zip` | ~222 MB | Complete Shark Nexus suite **+ Shark Chan** Live2D assistant (~100 MB) |
+| **Lite *(Recommended)*** | `SharkNexus-HyperOS-v2.8-Lite.zip` | ~139 MB | Complete Shark Nexus suite **without Shark Chan** |
+| **Full** | `SharkNexus-HyperOS-v2.8.zip` | ~222 MB | Complete Shark Nexus suite **+ Shark Chan** Live2D assistant (~100 MB) |
 
 > During installation, you can also use the **Volume keys** (`Vol+` = Install, `Vol-` = Skip) to pick optional add-ons such as **Performance Manager**, **Shark Arsenal** (Black Shark Bluetooth accessories), **Shark Time** (screen recorder), **Shark Stream**, and **Graphics Engine**.
 
@@ -103,7 +103,7 @@ Two packages are published on [**GitHub Releases**](https://github.com/Franciisc
 
 ## Installation
 
-1. Download **`SharkNexus-HyperOS-v2.7-Lite.zip`** or **`SharkNexus-HyperOS-v2.7.zip`** from [**Releases**](https://github.com/Franciiscodev/sharknexus/releases).
+1. Download **`SharkNexus-HyperOS-v2.8-Lite.zip`** or **`SharkNexus-HyperOS-v2.8.zip`** from [**Releases**](https://github.com/Franciiscodev/sharknexus/releases).
 2. Open **Magisk**, **KernelSU** → **Modules** → **Install from storage** and flash the `.zip`.
 3. Follow the on-screen **Volume key** prompts to include or skip optional add-ons *(auto-selects Yes after 5s)*.
 4. **Reboot your device.**

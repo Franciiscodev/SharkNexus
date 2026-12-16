@@ -42,10 +42,11 @@ write_telemd_ctrl_state() {
     _gfa=1
   fi
   printf '%s\n' \
-    "daemon_ver=2.5.0" \
-    "module_ver=${MODULE_VER:-v2.7-nexus}" \
-    "module_ver_code=${MODULE_VER_CODE:-30}" \
+    "daemon_ver=2.6.0" \
+    "module_ver=${MODULE_VER:-v2.8-nexus}" \
+    "module_ver_code=${MODULE_VER_CODE:-32}" \
     "daemon_pid=$$" \
+    "monitor_overlay_active=${MONITOR_OVERLAY_ACTIVE:-0}" \
     "bypass_node=${BYPASS_NODE}" \
     "bypass_mode=${BYPASS_MODE:-none}" \
     "gpu_devfreq_dir=${GPU_DEVFREQ_DIR}" \
@@ -144,7 +145,7 @@ start_telemd() {
   write_telemd_ctrl_state || return 1
   "$TELEMD_BIN" --ctrl "$TELEMD_CTRL_FILE" --pidfile "$TELEMD_PID_FILE" --parent-pid "$$" </dev/null >/dev/null 2>&1 &
   TELEMD_PID=$!
-  log_i "Started shark_telemd v2.5.0 (pid=${TELEMD_PID}, bin=${TELEMD_BIN})"
+  log_i "Started shark_telemd v2.6.0 (pid=${TELEMD_PID}, bin=${TELEMD_BIN})"
   return 0
 }
 
@@ -316,15 +317,25 @@ publish_state_sh() {
   cur_ma="$(get_battery_current_ma)"
   temp_c="$(get_battery_temp_c)"
   bnode_val="-1"
-  [ -n "$BYPASS_NODE" ] && bnode_val="$(cat "$BYPASS_NODE" 2>/dev/null)"
-  if [ "$BYPASS_MODE" = "enable_node" ] && [ "$bnode_val" = "0" ]; then
-    BYPASS_ACTIVE=1
-  elif [ "$BYPASS_MODE" = "suspend_node" ] && [ "$bnode_val" = "1" ]; then
-    BYPASS_ACTIVE=1
-  elif [ "$BYPASS_MODE" = "suspend_fallback" ] && [ "$bnode_val" = "1" ]; then
-    BYPASS_ACTIVE=1
+  if [ "$BYPASS_MODE" = "mca_voter" ] && [ -n "$BYPASS_NODE" ]; then
+    bnode_val="$(tr '\r\n' ' ' < "$BYPASS_NODE" 2>/dev/null | sed 's/ *$//')"
+    [ -n "$bnode_val" ] || bnode_val="-1"
+    if is_mca_bypass_active "$BYPASS_NODE"; then
+      BYPASS_ACTIVE=1
+    else
+      BYPASS_ACTIVE=0
+    fi
   else
-    BYPASS_ACTIVE=0
+    [ -n "$BYPASS_NODE" ] && bnode_val="$(cat "$BYPASS_NODE" 2>/dev/null)"
+    if [ "$BYPASS_MODE" = "enable_node" ] && [ "$bnode_val" = "0" ]; then
+      BYPASS_ACTIVE=1
+    elif [ "$BYPASS_MODE" = "suspend_node" ] && [ "$bnode_val" = "1" ]; then
+      BYPASS_ACTIVE=1
+    elif [ "$BYPASS_MODE" = "suspend_fallback" ] && [ "$bnode_val" = "1" ]; then
+      BYPASS_ACTIVE=1
+    else
+      BYPASS_ACTIVE=0
+    fi
   fi
 
   # [SHARK-PATCH] v1.9-overhaul: Live per-cluster current clocks, cluster map, GPU model/clock & battery voltage for System Info Dashboard
@@ -377,6 +388,64 @@ publish_state_sh() {
       ;;
   esac
   bat_status="$(cat /sys/class/power_supply/battery/status 2>/dev/null | tr -d '\r\n')"
+  bat_power_mw=0
+  _abs_ma="$cur_ma"
+  case "$_abs_ma" in -*) _abs_ma="${_abs_ma#-}" ;; esac
+  if [ "${bat_volt_mv:-0}" -gt 0 ] 2>/dev/null && [ "${_abs_ma:-0}" -gt 0 ] 2>/dev/null; then
+    bat_power_mw="$(( (bat_volt_mv * _abs_ma) / 1000 ))"
+  fi
+  cpu_temp_c="0.0"; gpu_temp_c="0.0"; skin_temp_c="0.0"
+  if command -v awk >/dev/null 2>&1; then
+    _tz_res="$(awk '
+      function fmt(raw) {
+        if (raw <= 0 || raw > 150000) return 0
+        if (raw >= 1000) return int(raw / 100)
+        if (raw >= 150) return int(raw)
+        return int(raw * 10)
+      }
+      BEGIN { ct=0; gt=0; st=0; }
+      FNR == 1 {
+        t = tolower($0);
+        sub(/\r$/, "", t);
+        fn = FILENAME;
+        sub(/\/type$/, "/temp", fn);
+        if ((getline v < fn) <= 0) { close(fn); next }
+        close(fn);
+        d = fmt(v + 0);
+        if (d <= 0 || d > 1300) next;
+        if (index(t, "cpuss") || index(t, "cpu-") || index(t, "cpu_") || index(t, "mtktscpu") || index(t, "big") || index(t, "prime")) {
+          if (d > ct) ct = d;
+        }
+        if (index(t, "gpuss") || index(t, "gpu-") || index(t, "gpu_") || index(t, "mtktsgpu") || t == "gpu") {
+          if (d > gt) gt = d;
+        }
+        if (index(t, "skin") || index(t, "xo-therm") || index(t, "xo_therm") || index(t, "quiet") || index(t, "board_therm") || index(t, "shell_") || index(t, "mtktsap")) {
+          if (d > st) st = d;
+        }
+      }
+      END {
+        printf "%.1f %.1f %.1f\n", ct/10.0, gt/10.0, st/10.0
+      }' /sys/class/thermal/thermal_zone*/type 2>/dev/null)"
+    if [ -n "$_tz_res" ]; then
+      read -r cpu_temp_c gpu_temp_c skin_temp_c <<EOF
+$_tz_res
+EOF
+    fi
+  fi
+  ram_used_mb=0; ram_total_mb=0; ram_used_pct=-1
+  if [ -r /proc/meminfo ] && command -v awk >/dev/null 2>&1; then
+    _ram_res="$(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} /^MemFree:/{f=$2} END{
+      if (t>0) {
+        if (a<=0) a=f; if (a>t) a=t; u=t-a;
+        printf "%d %d %d\n", int(u/1024), int(t/1024), int((u*100)/t)
+      } else print "0 0 -1"
+    }' /proc/meminfo 2>/dev/null)"
+    if [ -n "$_ram_res" ]; then
+      read -r ram_used_mb ram_total_mb ram_used_pct <<EOF
+$_ram_res
+EOF
+    fi
+  fi
   live_fps="$(read_live_fps)"
   live_gpu_busy="$(read_live_gpu_busy)"
   update_live_cpu_load
@@ -395,9 +464,9 @@ publish_state_sh() {
   fi
 
   cat > "$STATE_TMP" <<EOF
-daemon_ver=2.5.0
-module_ver=${MODULE_VER:-v2.7-nexus}
-module_ver_code=${MODULE_VER_CODE:-30}
+daemon_ver=2.6.0
+module_ver=${MODULE_VER:-v2.8-nexus}
+module_ver_code=${MODULE_VER_CODE:-32}
 stream_live=${STREAM_LIVE_ACTIVE:-0}
 corner_monitor=${CORNER_MON_ACTIVE:-0}
 last_clean_ram_mb=${LAST_CLEAN_RAM_MB:-0}
@@ -418,7 +487,14 @@ battery_cap=${cap}
 battery_current_ma=${cur_ma}
 battery_temp_c=${temp_c}
 battery_volt_mv=${bat_volt_mv}
+battery_power_mw=${bat_power_mw:-0}
 battery_status=${bat_status:-Unknown}
+cpu_temp_c=${cpu_temp_c:-0.0}
+gpu_temp_c=${gpu_temp_c:-0.0}
+skin_temp_c=${skin_temp_c:-0.0}
+ram_used_mb=${ram_used_mb:-0}
+ram_total_mb=${ram_total_mb:-0}
+ram_used_pct=${ram_used_pct:--1}
 gpu_vendor=${GPU_VENDOR}
 gpu_model=${gpu_model}
 profile=${CURRENT_PROFILE}

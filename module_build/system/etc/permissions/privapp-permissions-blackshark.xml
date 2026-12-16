@@ -39,6 +39,7 @@
     </privapp-permissions>
 
     <privapp-permissions package="com.blackshark.discovery">
+        <permission name="android.permission.CAPTURE_AUDIO_OUTPUT" />
         <permission name="android.permission.CAPTURE_VIDEO_OUTPUT" />
         <permission name="android.permission.MANAGE_MEDIA_PROJECTION" />
         <permission name="android.permission.SYSTEM_OVERLAY_WINDOW" />

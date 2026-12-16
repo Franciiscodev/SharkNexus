@@ -1,10 +1,10 @@
 #!/system/bin/sh
-# Shark Nexus (JoyUI -> HyperOS 1-4 / Android 14-17) — Magisk / KernelSU / SukiSU Modular Installer (v2.7-nexus)
+# Shark Nexus (JoyUI -> HyperOS 1-4 / Android 14-17) — Magisk / KernelSU / SukiSU Modular Installer (v2.8-nexus)
 
 ui_print "================================================"
-ui_print "  Shark Nexus for HyperOS (v2.7-nexus)          "
+ui_print "  Shark Nexus for HyperOS (v2.8-nexus)          "
 ui_print "  Android 14-17 | 64-bit-Only | 16 KB ELF Ready "
-ui_print "  EN/PT/ZH i18n | Privacy-Hardened | C++ Telemd "
+ui_print "  EN/PT/ZH/RU i18n | Privacy-Hardened | C++ Telemd"
 ui_print "  Credits: TG @frcdev  |  @Shark                "
 ui_print "================================================"
 

@@ -1,7 +1,7 @@
 id=sharkspace_hyperos_port
 name=Shark Nexus (HyperOS)
-version=v2.7-nexus
-versionCode=31
+version=v2.8-nexus
+versionCode=32
 author=@frcdev / @Shark (Shark Nexus)
 description=Black Shark gaming suite and real-time Graphics Engine for HyperOS (Android 14-17): GameDock, Frame Generation, Live Filters, Bypass Charging & Shark Stream.
 updateJson=https://raw.githubusercontent.com/Franciiscodev/sharknexus/main/update.json

@@ -15,6 +15,13 @@ MODDIR="${0%/*}"
 [ -w /sys/class/qcom-battery/charge_control_en ] && echo 0 > /sys/class/qcom-battery/charge_control_en 2>/dev/null
 [ -w /sys/class/power_supply/battery/input_suspend ] && echo 0 > /sys/class/power_supply/battery/input_suspend 2>/dev/null
 [ -w /sys/class/qcom-battery/input_suspend ] && echo 0 > /sys/class/qcom-battery/input_suspend 2>/dev/null
+for _mca_dir in /sys/class/xm_power/charger/charge_interface /sys/devices/platform/soc/soc:mca_charge_interface; do
+  if [ -w "${_mca_dir}/ichg_limit" ]; then
+    echo "shark buck 15000" > "${_mca_dir}/ichg_limit" 2>/dev/null
+    [ -w "${_mca_dir}/input_suspend" ] && echo "shark quick 0" > "${_mca_dir}/input_suspend" 2>/dev/null
+    [ -w "${_mca_dir}/charge_enable" ] && echo "shark quick 1" > "${_mca_dir}/charge_enable" 2>/dev/null
+  fi
+done
 service call SurfaceFlinger 1015 i32 0 >/dev/null 2>&1
 settings put secure accessibility_display_inversion_enabled 0 >/dev/null 2>&1
 # [SHARK-PATCH] v2.0-phase9a: Failsafe de boot para Wireless ADB (#09) e HyperOS Edge-Gesture Lock (#07)
@@ -148,6 +155,9 @@ if pm path com.blackshark.discovery >/dev/null 2>&1; then
   pm grant com.blackshark.discovery android.permission.READ_EXTERNAL_STORAGE 2>/dev/null
   pm grant com.blackshark.discovery android.permission.WRITE_EXTERNAL_STORAGE 2>/dev/null
   pm grant com.blackshark.discovery android.permission.RECORD_AUDIO 2>/dev/null
+  pm grant com.blackshark.discovery android.permission.POST_NOTIFICATIONS 2>/dev/null
+  appops set com.blackshark.discovery READ_MEDIA_VIDEO allow 2>/dev/null
+  appops set com.blackshark.discovery READ_MEDIA_AUDIO allow 2>/dev/null
   appops set com.blackshark.discovery MANAGE_EXTERNAL_STORAGE allow 2>/dev/null
   appops set com.blackshark.discovery PROJECT_MEDIA allow 2>/dev/null
 fi

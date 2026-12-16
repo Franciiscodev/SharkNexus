@@ -14,6 +14,11 @@ force_charging_enabled() {
       echo 1 > "$BYPASS_NODE" 2>/dev/null
     elif [ "$BYPASS_MODE" = "suspend_node" ] || [ "$BYPASS_MODE" = "suspend_fallback" ]; then
       echo 0 > "$BYPASS_NODE" 2>/dev/null
+    elif [ "$BYPASS_MODE" = "mca_voter" ]; then
+      _mca_dir="${BYPASS_NODE%/*}"
+      echo "shark buck 15000" > "$BYPASS_NODE" 2>/dev/null
+      [ -w "${_mca_dir}/input_suspend" ] && echo "shark quick 0" > "${_mca_dir}/input_suspend" 2>/dev/null
+      [ -w "${_mca_dir}/charge_enable" ] && echo "shark quick 1" > "${_mca_dir}/charge_enable" 2>/dev/null
     fi
   fi
   BYPASS_ACTIVE=0
@@ -61,6 +66,21 @@ enable_bypass_charging() {
       log_i "Bypass Charging ENABLED (${BYPASS_NODE}=1, mode=${BYPASS_MODE}, cap=${cap}%)"
       return 0
     fi
+  elif [ "$BYPASS_MODE" = "mca_voter" ]; then
+    # [SHARK-PATCH] v2.8-nexus: Halt quick Charge Pump and cap buck battery FCC at 1 mA (or 50 mA) while USB powers VSYS
+    _mca_dir="${BYPASS_NODE%/*}"
+    [ -w "${_mca_dir}/charge_enable" ] && echo "shark quick 0" > "${_mca_dir}/charge_enable" 2>/dev/null
+    [ -w "${_mca_dir}/input_suspend" ] && echo "shark quick 1" > "${_mca_dir}/input_suspend" 2>/dev/null
+    for _ichg_try in 1 50; do
+      echo "shark buck ${_ichg_try}" > "$BYPASS_NODE" 2>/dev/null
+      if is_mca_bypass_active "$BYPASS_NODE"; then
+        BYPASS_ACTIVE=1
+        LAST_ERR="NONE"
+        LAST_EVENT="BYPASS_ON"
+        log_i "Bypass Charging ENABLED (${BYPASS_NODE}=shark_${_ichg_try}mA, mode=mca_voter, cap=${cap}%)"
+        return 0
+      fi
+    done
   fi
   LAST_ERR="WRITE_FAILED"
   force_charging_enabled

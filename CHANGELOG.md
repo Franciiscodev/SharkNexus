@@ -1,5 +1,16 @@
 # Shark Nexus for HyperOS — Changelog
 
+## `v2.8-nexus` (`versionCode: 32`)
+- **Smart Auto Mode on Adreno 7xx:** Prevents AFME `Auto` from calling crash-prone `glExtrapolateTex2DQCOM` on Adreno 7xx GPUs (routing cleanly to `Motion` with `Luwes` fallback in both Vulkan & OpenGL ES layers).
+- **Next-Gen Telemetry HUD (`GodEye`) + Performance Compass Boost:**
+  - Upgraded floating monitor (`SharkMonitorOverlayView`) with 10+ live metrics (`FPS`, `Gen FPS`, `CPU%`, `GPU%`, `GPU Clock`, `RAM%`, `SoC/Battery Temp`, `CPU Clock`, `Network Ping`, `Power Draw`), 4 selectable styles (`Pill`, `Bar`, `Rings` circular % gauges, `Graph` dual real/gen FPS sparkline), light translucent original-style tint (`Original / Soft / Dark`), scale presets, independent bitmask metric toggles, and 500 ms adaptive `shark_telemd` sampling.
+  - Replaced legacy broken drag-and-drop Monitor list in Setting Center (`Monitor Floating Window`) with the clean IR4S HUD customization & displayed-metrics grid, plus `PerformanceMaster` Compass `1s` polling, fixed cluster frequency readout, and `GPU · AFME · SoC Temp` strip.
+- **Shark Time Video & Audio Boost:** Fixed Android 14+ PackageParser installation (`foregroundServiceType="0xa0"`) + auto-granted media/overlay permissions on boot, and added independent controls for **Resolution** (`480p / 720p / 1080p / Native`), **Frame Rate** (`30 / 60 / 90 / 120 FPS` with expanded 16k-entry rewind buffer), **Bitrate Quality** (`6M / 12M / 18M / 26M`), **Video Codec** (`H.264 / H.265`), and **Sound Source** (`Mute / Game / Mic / Game + Mic` via HyperOS PCM16 software mixer), synced across Setting Center, SharkBall dialog, and GameDock tile long-press.
+- **Russian (`Русский`) Localization:** Added full dynamic Russian (`ru`) language support across all custom Shark Nexus UIs (Lobby, Setting Center, GameDock, HUD tiles/Monitor, Shark Time, Scout Mode, and Shark Stream) alongside updated `values-ru` and `values-ru-rRU` APK string resources.
+- **Bypass Charging for Xiaomi HyperOS 3+ MCA (`SM8735` / POCO F7 `onyx`):** Added `mca_voter` bypass mode using `mca_charge_interface` (`charge_enable` / `input_suspend` pausing `quick` Charge Pump + `ichg_limit` capping `buck` at `1` mA with `50` mA fallback) for true `0` mA battery bypass on stock Xiaomi MCA kernels, plus clean boot failsafe recovery.
+
+---
+
 ## `v2.7-nexus` (`versionCode: 31`)
 - **Trilingual Support (`EN` / `PT-BR` / `简体中文`):** All custom Shark Nexus features across Lobby, GameDock, HUD tiles, Scout Mode, and Shark Stream now follow your system language automatically.
 - **Privacy-Hardened Permissions:** Removed unnecessary Contacts, Call Log, Phone, Location, and Microphone requests across the suite — zero intrusive permission popups on first launch.

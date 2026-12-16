@@ -11,7 +11,19 @@ BYPASS_MODE=""
 # BYPASS_MODE:
 #   enable_node      -> 1=charging, 0=bypass
 #   suspend_node     -> 0=charging, 1=bypass (charge_disable / qcom-battery charge_control_en)
+#   mca_voter        -> Xiaomi MCA votable (charge_interface): quick off + ichg_limit=1mA (true 0mA bypass)
 #   suspend_fallback -> 0=charging, 1=input_suspend
+
+detect_mca_charge_interface() {
+  for _mca_dir in /sys/class/xm_power/charger/charge_interface /sys/devices/platform/soc/soc:mca_charge_interface; do
+    if [ -w "${_mca_dir}/ichg_limit" ] && [ -w "${_mca_dir}/input_suspend" ] && [ -w "${_mca_dir}/charge_enable" ]; then
+      BYPASS_NODE="${_mca_dir}/ichg_limit"
+      BYPASS_MODE="mca_voter"
+      return 0
+    fi
+  done
+  return 1
+}
 
 detect_bypass_node() {
   if [ -w "/sys/class/power_supply/battery/bypass_charging" ]; then
@@ -34,6 +46,9 @@ detect_bypass_node() {
     # [SHARK-PATCH] v1.7-hyperos4: Qualcomm PMIC Glink (SM8635/SM8650/SM8750 HyperOS 2-4) — keeps VBUS online while halting battery charging
     BYPASS_NODE="/sys/class/qcom-battery/charge_control_en"
     BYPASS_MODE="suspend_node"
+  elif detect_mca_charge_interface; then
+    # [SHARK-PATCH] v2.8-nexus: Xiaomi MCA votable bypass (POCO F7 onyx SM8735 / HyperOS 3+ stock kernel)
+    :
   elif [ -w "/sys/class/power_supply/battery/input_suspend" ]; then
     BYPASS_NODE="/sys/class/power_supply/battery/input_suspend"
     BYPASS_MODE="suspend_fallback"
@@ -334,9 +349,36 @@ ensure_ipc_dir() {
   return 0
 }
 
+# [SHARK-PATCH] v2.8-nexus: Token-boundary match on ichg_limit voter status (1 mA or 50 mA; rejects 15000)
+is_mca_bypass_line() {
+  case " ${1} " in
+    *"eff_client:shark 1 "*|*"eff_client:shark 50 "*) return 0 ;;
+  esac
+  return 1
+}
+
+is_mca_bypass_active() {
+  _mca_f="$1"
+  [ -r "$_mca_f" ] || return 1
+  while IFS= read -r _ln || [ -n "$_ln" ]; do
+    if is_mca_bypass_line "$_ln"; then
+      return 0
+    fi
+  done < "$_mca_f"
+  return 1
+}
+
 # [SHARK-PATCH] v2.6-nexus: Zero-fork BYPASS_ACTIVE sync from kernel sysfs when shark_telemd owns periodic publish
 sync_bypass_active_fast() {
   [ -n "$BYPASS_NODE" ] && [ -r "$BYPASS_NODE" ] || return 0
+  if [ "$BYPASS_MODE" = "mca_voter" ]; then
+    if is_mca_bypass_active "$BYPASS_NODE"; then
+      BYPASS_ACTIVE=1
+    else
+      BYPASS_ACTIVE=0
+    fi
+    return 0
+  fi
   _bv=""
   read -r _bv < "$BYPASS_NODE" 2>/dev/null || return 0
   if [ "$BYPASS_MODE" = "enable_node" ] && [ "$_bv" = "0" ]; then

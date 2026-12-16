@@ -69,6 +69,11 @@ restore_all() {
   else
     log_i "Preserving corner gesture monitor across queued RESET_ALL (pending GAME_SESSION 1)"
   fi
+  if [ "$reason" = "DAEMON_STOP" ] || [ "$reason" = "RESET_ALL" ]; then
+    if [ "${BATCH_PRESERVE_CORNER:-0}" -ne 1 ] || [ "$reason" = "DAEMON_STOP" ]; then
+      MONITOR_OVERLAY_ACTIVE=0
+    fi
+  fi
   LAST_EVENT="${reason:-RESET_ALL}"
   log_i "Full hardware reset completed (reason=${LAST_EVENT})"
 }
@@ -184,6 +189,15 @@ process_one_command_file() {
         esac
         LAST_ERR="NONE"
         LAST_EVENT="STREAM_LIVE_${STREAM_LIVE_ACTIVE}"
+        ;;
+      MONITOR_ACTIVE\ *)
+        mo_val="$(echo "$cmd_line" | cut -d' ' -f2)"
+        case "$mo_val" in
+          1|ON|on|true) MONITOR_OVERLAY_ACTIVE=1 ;;
+          *) MONITOR_OVERLAY_ACTIVE=0 ;;
+        esac
+        LAST_ERR="NONE"
+        LAST_EVENT="MONITOR_ACTIVE_${MONITOR_OVERLAY_ACTIVE}"
         ;;
       EDGE_GUARD\ *)
         e_mode="$(echo "$cmd_line" | cut -d' ' -f2)"
