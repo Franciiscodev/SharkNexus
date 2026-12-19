@@ -24,9 +24,14 @@ for _mca_dir in /sys/class/xm_power/charger/charge_interface /sys/devices/platfo
 done
 service call SurfaceFlinger 1015 i32 0 >/dev/null 2>&1
 settings put secure accessibility_display_inversion_enabled 0 >/dev/null 2>&1
+# [SHARK-PATCH] AOSP Port: Detect MIUI/HyperOS vs AOSP so MIUI-only settings/appops are cleanly skipped
+IS_MIUI=0
+if [ -n "$(getprop ro.miui.ui.version.code 2>/dev/null)" ] || [ -n "$(getprop ro.mi.os.version.code 2>/dev/null)" ]; then
+  IS_MIUI=1
+fi
 # [SHARK-PATCH] v2.0-phase9a: Failsafe de boot para Wireless ADB (#09) e HyperOS Edge-Gesture Lock (#07)
 setprop service.adb.tcp.port -1 2>/dev/null
-settings put secure gb_boosting 0 >/dev/null 2>&1
+[ "$IS_MIUI" -eq 1 ] && settings put secure gb_boosting 0 >/dev/null 2>&1
 # [SHARK-PATCH] v2.3-nexus (Fase 15): Belt-and-suspenders AFME Graphics Engine boot failsafe (always start disarmed)
 [ -x /data/adb/ksud ] && /data/adb/ksud umount remove /product/lib64 2>/dev/null
 [ -x /data/adb/ksud ] && /data/adb/ksud umount remove /product/lib64/vulkan 2>/dev/null
@@ -114,8 +119,10 @@ for pkg in \
   if pm path "$pkg" >/dev/null 2>&1; then
     appops set "$pkg" SYSTEM_ALERT_WINDOW allow 2>/dev/null
     appops set --uid "$pkg" SYSTEM_ALERT_WINDOW allow 2>/dev/null
-    appops set "$pkg" 10008 allow 2>/dev/null
-    appops set "$pkg" 10021 allow 2>/dev/null
+    if [ "$IS_MIUI" -eq 1 ]; then
+      appops set "$pkg" 10008 allow 2>/dev/null
+      appops set "$pkg" 10021 allow 2>/dev/null
+    fi
     # [SHARK-PATCH] v1.7-hyperos4: Protecao contra HyperOS 4 GreezeManager / App Standby freezer
     appops set "$pkg" RUN_IN_BACKGROUND allow 2>/dev/null
     appops set "$pkg" RUN_ANY_IN_BACKGROUND allow 2>/dev/null

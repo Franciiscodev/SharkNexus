@@ -27,9 +27,12 @@ apply_clean_ram() {
 
   (
     ime_pkg="$(settings get secure default_input_method </dev/null 2>/dev/null | cut -d/ -f1 | tr -d '\r\n')"
-    wl="com.blackshark.gamedock,com.blackshark.gamelauncher,com.blackshark.performancemaster,com.blackshark.barrage,com.blackshark.discovery,com.blackshark.gamesupport,com.blackshark.bsperipheral,com.blackshark.sharkman,com.blackshark.stream,com.android.systemui,com.miui.home,com.mi.android.globallauncher,com.miui.securitycenter,com.miui.securityadd,com.miui.screenrecorder,com.miui.vpnsdkmanager,com.xiaomi.gamecenter,com.xiaomi.migameservice,com.xiaomi.macro,com.xiaomi.barrage,com.mi.health,com.xiaomi.wearable,com.tencent.soter.soterserver,org.ifaa.aidl.manager,com.miui.msa.global,com.google.android.gms,com.google.android.gsf,com.android.vending"
+    # [SHARK-PATCH] AOSP Port: Dynamically protect the active HOME launcher (e.g. Quickstep/Launcher3/Pixel/Lawnchair)
+    home_pkg="$(cmd package resolve-activity --brief -c android.intent.category.HOME -a android.intent.action.MAIN </dev/null 2>/dev/null | tail -n 1 | cut -d/ -f1 | tr -d '\r\n')"
+    wl="com.blackshark.gamedock,com.blackshark.gamelauncher,com.blackshark.performancemaster,com.blackshark.barrage,com.blackshark.discovery,com.blackshark.gamesupport,com.blackshark.bsperipheral,com.blackshark.sharkman,com.blackshark.stream,com.android.systemui,com.android.launcher3,com.google.android.apps.nexuslauncher,com.miui.home,com.mi.android.globallauncher,com.miui.securitycenter,com.miui.securityadd,com.miui.screenrecorder,com.miui.vpnsdkmanager,com.xiaomi.gamecenter,com.xiaomi.migameservice,com.xiaomi.macro,com.xiaomi.barrage,com.mi.health,com.xiaomi.wearable,com.tencent.soter.soterserver,org.ifaa.aidl.manager,com.miui.msa.global,com.google.android.gms,com.google.android.gsf,com.android.vending"
     [ -n "$game_pkg" ] && wl="${game_pkg},${wl}"
     [ -n "$ime_pkg" ] && wl="${ime_pkg},${wl}"
+    [ -n "$home_pkg" ] && wl="${home_pkg},${wl}"
 
     before_mem="$(read_meminfo_kb)"
     before_avail="${before_mem%% *}"
@@ -37,9 +40,11 @@ apply_clean_ram() {
     case "$before_avail" in ''|*[!0-9]*) before_avail=0 ;; esac
     case "$before_free" in ''|*[!0-9]*) before_free=0 ;; esac
 
-    am broadcast -a com.android.systemui.taskmanager.Clear \
-      --ei clean_type 0 \
-      --esal protected_pkgnames "$wl" </dev/null >/dev/null 2>&1 &
+    if [ "$ROM_FLAVOR" != "AOSP" ]; then
+      am broadcast -a com.android.systemui.taskmanager.Clear \
+        --ei clean_type 0 \
+        --esal protected_pkgnames "$wl" </dev/null >/dev/null 2>&1 &
+    fi
     am kill-all </dev/null >/dev/null 2>&1
 
     killed_procs=0
@@ -127,14 +132,10 @@ collect_clean_ram_result() {
   [ -f "$CLEAN_RAM_RESULT_FILE" ] || return 1
   cr_proc="${CLEAN_RAM_RESULT_FILE}.proc"
   mv -f "$CLEAN_RAM_RESULT_FILE" "$cr_proc" 2>/dev/null || return 1
-  cr_line=""
-  read -r cr_line < "$cr_proc" 2>/dev/null
+  cr_mb=""; cr_procs=""; cr_pkg=""
+  IFS='|' read -r cr_mb cr_procs cr_pkg < "$cr_proc" 2>/dev/null
   rm -f "$cr_proc" 2>/dev/null
-  [ -n "$cr_line" ] || return 1
-  cr_mb="${cr_line%%|*}"
-  cr_rest="${cr_line#*|}"
-  cr_procs="${cr_rest%%|*}"
-  cr_pkg="${cr_rest#*|}"
+  [ -n "$cr_mb" ] || [ -n "$cr_procs" ] || [ -n "$cr_pkg" ] || return 1
   case "$cr_mb" in ''|*[!0-9]*) cr_mb=0 ;; esac
   case "$cr_procs" in ''|*[!0-9]*) cr_procs=0 ;; esac
   LAST_CLEAN_RAM_MB="$cr_mb"

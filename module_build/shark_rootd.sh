@@ -48,9 +48,9 @@ DEFAULTS_FILE="/dev/shark_rootd_defaults"
 SCRIPT_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 TOUCH_HELPER_DEX="${SCRIPT_DIR}/shark_touch_helper.dex"
 MODULE_VER="$(grep '^version=' "${SCRIPT_DIR}/module.prop" 2>/dev/null | head -n 1 | cut -d= -f2 | tr -d '\r\n')"
-[ -z "$MODULE_VER" ] && MODULE_VER="v2.8-nexus"
+[ -z "$MODULE_VER" ] && MODULE_VER="v3.0-nexus"
 MODULE_VER_CODE="$(grep '^versionCode=' "${SCRIPT_DIR}/module.prop" 2>/dev/null | head -n 1 | cut -d= -f2 | tr -d '\r\n')"
-[ -z "$MODULE_VER_CODE" ] && MODULE_VER_CODE="32"
+[ -z "$MODULE_VER_CODE" ] && MODULE_VER_CODE="33"
 STREAM_LIVE_ACTIVE=0
 MONITOR_OVERLAY_ACTIVE=0
 [ -r "$TOUCH_HELPER_DEX" ] || TOUCH_HELPER_DEX="/data/adb/modules/sharkspace_hyperos_port/shark_touch_helper.dex"
@@ -109,6 +109,7 @@ unset _shark_mod
 # [SHARK-PATCH] v2.6-nexus: Flush final DAEMON_STOP state cleanly through shark_telemd (or shell fallback)
 trap 'restore_all "DAEMON_STOP"; if is_telemd_alive; then stop_telemd; else publish_state_sh; fi; rm -f "$PID_FILE"; exit 0' INT TERM HUP
 
+detect_rom_flavor
 detect_bypass_node
 detect_backlight_node
 detect_gpu_node
@@ -118,7 +119,7 @@ capture_factory_defaults
 force_charging_enabled
 stop_corner_monitor
 
-log_i "Started shark_rootd v2.6.0 (pid=$$, bypass=${BYPASS_NODE:-none}/${BYPASS_MODE:-none}, gpu=${GPU_VENDOR}:${GPU_DEVFREQ_DIR:-none}, disp=${PHYS_W}x${PHYS_H}@${PHYS_DPI}dpi, tablet=${PHYS_IS_TABLET}, afme=${AFME_INSTALLED}/vk=${AFME_VK_READY}/gl=${AFME_GL_READY})"
+log_i "Started shark_rootd v2.6.0 (pid=$$, rom=${ROM_FLAVOR}, bypass=${BYPASS_NODE:-none}/${BYPASS_MODE:-none}, gpu=${GPU_VENDOR}:${GPU_DEVFREQ_DIR:-none}, disp=${PHYS_W}x${PHYS_H}@${PHYS_DPI}dpi, tablet=${PHYS_IS_TABLET}, afme=${AFME_INSTALLED}/vk=${AFME_VK_READY}/gl=${AFME_GL_READY})"
 
 wait_tries=0
 while [ ! -d "$APP_DIR" ] && [ "$wait_tries" -lt 60 ]; do

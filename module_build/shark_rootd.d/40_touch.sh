@@ -105,6 +105,10 @@ apply_corner_cfg() {
 apply_touch_set() {
   mode="$1"
   val="$2"
+  if [ "$ROM_FLAVOR" = "AOSP" ]; then
+    LAST_ERR="NONE"
+    return 0
+  fi
   case "$mode" in
     0|1|2|3|4|5|7|1116|10001|10002|10003|10004) ;;
     *)
@@ -151,6 +155,11 @@ apply_touch_set() {
 }
 
 apply_touch_reset() {
+  if [ "$ROM_FLAVOR" = "AOSP" ]; then
+    TOUCH_GAME_ACTIVE=0
+    LAST_ERR="NONE"
+    return 0
+  fi
   if [ -r "$TOUCH_HELPER_DEX" ]; then
     CLASSPATH="$TOUCH_HELPER_DEX" app_process /system/bin com.blackshark.gamedock.SharkTouchCli reset 0 >/dev/null 2>&1
   fi
@@ -161,6 +170,16 @@ apply_touch_reset() {
 }
 apply_edge_guard() {
   emode="$1"
+  if [ "$ROM_FLAVOR" = "AOSP" ]; then
+    case "$emode" in
+      ON|on|1) EDGE_GUARD_ACTIVE=1; LAST_EVENT="EDGE_GUARD_ON" ;;
+      OFF|off|0) EDGE_GUARD_ACTIVE=0; LAST_EVENT="EDGE_GUARD_OFF" ;;
+      *) LAST_ERR="INVALID_EDGE_CMD"; return 1 ;;
+    esac
+    LAST_ERR="NONE"
+    log_i "Edge-Gesture Lock (${emode}): gb_boosting skipped on AOSP"
+    return 0
+  fi
   case "$emode" in
     ON|on|1)
       if [ "$EDGE_GUARD_ACTIVE" -eq 0 ]; then

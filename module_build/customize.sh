@@ -1,9 +1,9 @@
 #!/system/bin/sh
-# Shark Nexus (JoyUI -> HyperOS 1-4 / Android 14-17) — Magisk / KernelSU / SukiSU Modular Installer (v2.8-nexus)
+# Shark Nexus (JoyUI -> HyperOS 1-4 & AOSP / Android 14-17) — Magisk / KernelSU / SukiSU Modular Installer (v3.0-nexus)
 
 ui_print "================================================"
-ui_print "  Shark Nexus for HyperOS (v2.8-nexus)          "
-ui_print "  Android 14-17 | 64-bit-Only | 16 KB ELF Ready "
+ui_print "  Shark Nexus Universal (v3.0-nexus)            "
+ui_print "  HyperOS 1-4 & AOSP | Android 14-17 | 16 KB ELF"
 ui_print "  EN/PT/ZH/RU i18n | Privacy-Hardened | C++ Telemd"
 ui_print "  Credits: TG @frcdev  |  @Shark                "
 ui_print "================================================"
@@ -16,8 +16,12 @@ if [ "$API" -lt 29 ]; then
   abort "! Incompatible Android API ($API). Android 10+ (API >= 29) required."
 fi
 
+ROM_FLAVOR="AOSP"
+if [ -n "$(getprop ro.mi.os.version.name 2>/dev/null)" ] || [ -n "$(getprop ro.miui.ui.version.name 2>/dev/null)" ] || [ -f /system_ext/framework/miui-framework.jar ] || [ -f /system/framework/miui-framework.jar ]; then
+  ROM_FLAVOR="HyperOS / MIUI"
+fi
 ui_print "- Device: $(getprop ro.product.model) ($(getprop ro.product.device))"
-ui_print "- Android API: $API | Arch: $ARCH"
+ui_print "- ROM Flavor: $ROM_FLAVOR | Android API: $API | Arch: $ARCH"
 
 # Helper de selecao por teclas de volume (timeout 5s -> padrao: SIM / instalar tudo)
 choose_yes_default() {

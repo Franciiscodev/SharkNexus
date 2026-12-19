@@ -1,4 +1,16 @@
-# Shark Nexus for HyperOS — Changelog
+# Shark Nexus — Changelog
+
+## `v3.0-nexus` (`versionCode: 33`)
+- **Universal HyperOS + AOSP Support (Android 14–17):** Full compatibility across both **Xiaomi HyperOS 1–4** and **pure AOSP custom ROMs** (LineageOS, crDroid, Evolution X, Project Infinity X, PixelOS, etc.) via an embedded parent-first ART shim (`miui_aosp_shim`) across all MIUI-dependent APKs (including Shark Chan) with zero framework contamination.
+- **Dual-Flavor Root Daemon (`MIUI` / `AOSP`):** Auto-detects ROM flavor at boot and adapts Display/Refresh Rate (`min/peak_refresh_rate`), Color Enhancement & Hunt Mode (`SurfaceFlinger 1015`), CleanRAM (dynamic active launcher whitelist + `mksh` metric fix), Touch/Edge-Guard, and boot permissions cleanly without MIUI-only API calls on AOSP.
+- **AOSP Corner-Swipe Preemption (`GameDock`):** Added outer-band diagonal preemption in `SharkCornerGestureMonitor` plus immediate session pre-warm so natural top-corner swipes reliably open GameDock without being intercepted by AOSP's `edge-swipe` Back gesture or blocking game corner buttons.
+- **AOSP Stability & UI Polish:**
+  - Protected `HideIconUtil` against missing `com.miui.home.app.hide` provider (prevents post-reboot crash loops on AOSP).
+  - Replaced white-on-white `targetSdk 29` AOSP Toasts with crisp dark **Black Shark IR4S** styled pills across GameLauncher, GameDock, Discovery, and GameSupport.
+  - Updated **System Info** & **Shark Time** labels to detect AOSP vs. HyperOS accurately, compacted telemetry lines against landscape clipping, and fixed AFME OpenGL ES readiness reporting to verify an active/enabled Zygisk runtime (`VK ONLY` when Zygisk is absent).
+- **Shark Time Auto-Start Fix:** Restored automatic `RecordService` startup on game entry when `Manual Recording` is enabled so the floating SharkBall and clip recording work out of the box on both HyperOS and AOSP.
+
+---
 
 ## `v2.8-nexus` (`versionCode: 32`)
 - **Smart Auto Mode on Adreno 7xx:** Prevents AFME `Auto` from calling crash-prone `glExtrapolateTex2DQCOM` on Adreno 7xx GPUs (routing cleanly to `Motion` with `Luwes` fallback in both Vulkan & OpenGL ES layers).

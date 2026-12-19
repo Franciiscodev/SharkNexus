@@ -184,7 +184,7 @@ apply_color_preset() {
       COLOR_MODE="OFF"
       COLOR_PKG=""
       COLOR_MATRIX=""
-      service call SurfaceFlinger 31106 s16 "" i32 0 i32 0 >/dev/null 2>&1
+      [ "$ROM_FLAVOR" != "AOSP" ] && service call SurfaceFlinger 31106 s16 "" i32 0 i32 0 >/dev/null 2>&1
       if [ "$HUNT_ACTIVE" = "OFF" ]; then
         service call SurfaceFlinger 1015 i32 0 >/dev/null 2>&1
       fi
@@ -196,37 +196,37 @@ apply_color_preset() {
       COLOR_MODE="BRIGHT_COLORED"
       COLOR_PKG="$pkg"
       COLOR_MATRIX="1.3020 -0.0708 -0.0708 0 -0.2380 1.1348 -0.2380 0 -0.0240 -0.0240 1.3488 0 -0.020 -0.020 -0.020 1"
-      service call SurfaceFlinger 31106 s16 "$pkg" i32 1 i32 1 >/dev/null 2>&1
+      [ "$ROM_FLAVOR" != "AOSP" ] && service call SurfaceFlinger 31106 s16 "$pkg" i32 1 i32 1 >/dev/null 2>&1
       if [ "$HUNT_ACTIVE" = "OFF" ]; then
         apply_sf_matrix_16 $COLOR_MATRIX
       fi
       LAST_ERR="NONE"
       LAST_EVENT="COLOR_BRIGHT_COLORED"
-      log_i "Color Enhancement applied: BRIGHT_COLORED (pkg=${pkg:-none})"
+      log_i "Color Enhancement applied: BRIGHT_COLORED (pkg=${pkg:-none}, rom=${ROM_FLAVOR})"
       ;;
     BRIGHT|2)
       COLOR_MODE="BRIGHT"
       COLOR_PKG="$pkg"
       COLOR_MATRIX="1.1602 -0.0270 -0.0270 0 -0.0910 1.0962 -0.0910 0 -0.0092 -0.0092 1.1780 0 0.080 0.080 0.080 1"
-      service call SurfaceFlinger 31106 s16 "$pkg" i32 2 i32 1 >/dev/null 2>&1
+      [ "$ROM_FLAVOR" != "AOSP" ] && service call SurfaceFlinger 31106 s16 "$pkg" i32 2 i32 1 >/dev/null 2>&1
       if [ "$HUNT_ACTIVE" = "OFF" ]; then
         apply_sf_matrix_16 $COLOR_MATRIX
       fi
       LAST_ERR="NONE"
       LAST_EVENT="COLOR_BRIGHT"
-      log_i "Color Enhancement applied: BRIGHT (pkg=${pkg:-none})"
+      log_i "Color Enhancement applied: BRIGHT (pkg=${pkg:-none}, rom=${ROM_FLAVOR})"
       ;;
     VIVID|3)
       COLOR_MODE="VIVID"
       COLOR_PKG="$pkg"
       COLOR_MATRIX="1.5170 -0.1018 -0.1018 0 -0.3424 1.2764 -0.3424 0 -0.0346 -0.0346 1.5842 0 -0.040 -0.040 -0.040 1"
-      service call SurfaceFlinger 31106 s16 "$pkg" i32 3 i32 1 >/dev/null 2>&1
+      [ "$ROM_FLAVOR" != "AOSP" ] && service call SurfaceFlinger 31106 s16 "$pkg" i32 3 i32 1 >/dev/null 2>&1
       if [ "$HUNT_ACTIVE" = "OFF" ]; then
         apply_sf_matrix_16 $COLOR_MATRIX
       fi
       LAST_ERR="NONE"
       LAST_EVENT="COLOR_VIVID"
-      log_i "Color Enhancement applied: VIVID (pkg=${pkg:-none})"
+      log_i "Color Enhancement applied: VIVID (pkg=${pkg:-none}, rom=${ROM_FLAVOR})"
       ;;
     *)
       LAST_ERR="INVALID_COLOR_PRESET"
@@ -253,7 +253,7 @@ apply_color_matrix() {
   done
   COLOR_MODE="CUSTOM"
   COLOR_MATRIX="$*"
-  service call SurfaceFlinger 31106 s16 "" i32 0 i32 0 >/dev/null 2>&1
+  [ "$ROM_FLAVOR" != "AOSP" ] && service call SurfaceFlinger 31106 s16 "" i32 0 i32 0 >/dev/null 2>&1
   if [ "$HUNT_ACTIVE" = "OFF" ]; then
     apply_sf_matrix_16 "$@"
   fi

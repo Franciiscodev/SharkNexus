@@ -4,7 +4,17 @@
 #           defaults_look_corrupt, capture_factory_defaults, get_default_line,
 #           is_charger_online, get_battery_*, is_screen_on, restore_setting_key,
 #           resolve_pkg_uid, ensure_ipc_dir.
-# ==================== Descoberta Multi-PMIC e Multi-SoC ====================
+# ==================== Descoberta Multi-PMIC, Multi-SoC e ROM Flavor ====================
+
+ROM_FLAVOR="MIUI"
+detect_rom_flavor() {
+  if [ -n "$(getprop ro.miui.ui.version.code 2>/dev/null)" ] || \
+     [ -n "$(getprop ro.mi.os.version.code 2>/dev/null)" ]; then
+    ROM_FLAVOR="MIUI"
+  else
+    ROM_FLAVOR="AOSP"
+  fi
+}
 
 BYPASS_NODE=""
 BYPASS_MODE=""

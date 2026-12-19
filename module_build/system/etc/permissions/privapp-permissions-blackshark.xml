@@ -20,7 +20,6 @@
         <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
         <permission name="android.permission.SYSTEM_OVERLAY_WINDOW" />
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
-        <permission name="com.miui.permission.REGION_SAMPLING" />
     </privapp-permissions>
 
     <privapp-permissions package="com.blackshark.gamesupport">

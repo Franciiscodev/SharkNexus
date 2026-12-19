@@ -1,27 +1,27 @@
 <p align="center">
-  <img src="image/shark_nexus.png" alt="Shark Nexus for HyperOS" width="200" />
+  <img src="image/shark_nexus.png" alt="Shark Nexus" width="200" />
 </p>
 
-<h1 align="center">Shark Nexus for HyperOS</h1>
+<h1 align="center">Shark Nexus (HyperOS & AOSP)</h1>
 
 <p align="center">
-  <a href="https://github.com/Franciiscodev/sharknexus/releases"><img src="https://img.shields.io/badge/version-v2.8--nexus-00D766?style=for-the-badge" alt="Version v2.8-nexus" /></a>
-  <a href="#compatibility"><img src="https://img.shields.io/badge/HyperOS-1%20%7C%202%20%7C%203%20%7C%204-2979FF?style=for-the-badge" alt="HyperOS 1-4" /></a>
+  <a href="https://github.com/Franciiscodev/sharknexus/releases"><img src="https://img.shields.io/badge/version-v3.0--nexus-00D766?style=for-the-badge" alt="Version v3.0-nexus" /></a>
+  <a href="#compatibility"><img src="https://img.shields.io/badge/ROMs-HyperOS%201--4%20%7C%20AOSP-2979FF?style=for-the-badge" alt="HyperOS 1-4 and AOSP" /></a>
   <a href="#compatibility"><img src="https://img.shields.io/badge/Android-14%20%E2%80%93%2017-3DDC84?style=for-the-badge" alt="Android 14-17" /></a>
   <a href="#features"><img src="https://img.shields.io/badge/Languages-EN%20%7C%20PT--BR%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20RU-1F2428?style=for-the-badge" alt="Languages" /></a>
   <a href="https://t.me/sharknexus"><img src="https://img.shields.io/badge/Telegram-t.me%2Fsharknexus-26A5E4?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram Channel" /></a>
 </p>
 
 <p align="center">
-  <strong>The Black Shark gaming suite & real-time Graphics Engine for rooted Xiaomi, POCO & Redmi devices running HyperOS.</strong><br />
+  <strong>The Black Shark gaming suite & real-time Graphics Engine for rooted HyperOS & AOSP devices.</strong><br />
   <a href="#features">Features</a> · <a href="#downloads">Downloads</a> · <a href="#screenshots">Screenshots</a> · <a href="#installation">Installation</a> · <a href="#graphics-engine-source--credits">Credits</a> · <a href="CHANGELOG.md">Changelog</a>
 </p>
 
 ---
 
-**Shark Nexus** brings the Black Shark gaming lobby, tactical in-game overlay (**GameDock**), live **Frame Generation & Upscaling**, real-time **Visual Filters**, **Bypass Charging**, **iPad 4:3 View**, and **Live Streaming** to HyperOS phones and tablets.
+**Shark Nexus** brings the Black Shark gaming lobby, tactical in-game overlay (**GameDock**), live **Frame Generation & Upscaling**, real-time **Visual Filters**, **Bypass Charging**, **iPad 4:3 View**, and **Live Streaming** to rooted **HyperOS** and **AOSP** phones and tablets.
 
-It stays clean and non-invasive: your system Settings, Security Center, and HyperOS framework remain untouched, and all temporary game tweaks reset automatically when you exit a game, reboot, or uninstall the module.
+It stays clean and non-invasive: your system Settings, Security Center, and ROM framework remain untouched, and all temporary game tweaks reset automatically when you exit a game, reboot, or uninstall the module.
 
 > 💬 Join the official Telegram channel for updates, custom `.cube` LUTs, and community support: [**t.me/sharknexus**](https://t.me/sharknexus)  
 > ⚡ Want **only** the standalone Frame Generation engine (plus full open-source code)? Check out [**Shark Nexus FG**](https://github.com/Franciiscodev/SharkNexus-FG).
@@ -59,8 +59,8 @@ Two packages are published on [**GitHub Releases**](https://github.com/Franciisc
 
 | Edition | File | Size | Includes |
 | :--- | :--- | :---: | :--- |
-| **Lite *(Recommended)*** | `SharkNexus-HyperOS-v2.8-Lite.zip` | ~139 MB | Complete Shark Nexus suite **without Shark Chan** |
-| **Full** | `SharkNexus-HyperOS-v2.8.zip` | ~222 MB | Complete Shark Nexus suite **+ Shark Chan** Live2D assistant (~100 MB) |
+| **Lite *(Recommended)*** | `SharkNexus-v3.0-Lite.zip` | ~139 MB | Complete Shark Nexus suite **without Shark Chan** |
+| **Full** | `SharkNexus-v3.0.zip` | ~222 MB | Complete Shark Nexus suite **+ Shark Chan** Live2D assistant (~100 MB) |
 
 > During installation, you can also use the **Volume keys** (`Vol+` = Install, `Vol-` = Skip) to pick optional add-ons such as **Performance Manager**, **Shark Arsenal** (Black Shark Bluetooth accessories), **Shark Time** (screen recorder), **Shark Stream**, and **Graphics Engine**.
 
@@ -94,16 +94,16 @@ Two packages are published on [**GitHub Releases**](https://github.com/Franciisc
 
 ## Compatibility
 
-- **System:** Xiaomi **HyperOS 1, 2, 3 & 4** (Android 14–17) — all devices (`arm64-v8a`)
+- **System:** **Xiaomi HyperOS 1–4** & **AOSP Custom ROMs** (LineageOS, crDroid, Evolution X, Project Infinity X, PixelOS, etc.) — Android 14–17 (`arm64-v8a`)
 - **Root:** **KernelSU** or **Magisk (`v26+`)**
-- **Zygisk** *(Magisk Zygisk, Zygisk Next, or ReZygisk)*: Optional — only required for **OpenGL ES** Frame Generation (Vulkan Frame Gen works without Zygisk).
+- **Zygisk** *(Magisk Zygisk, Zygisk Next, or ReZygisk)*: Optional — only required for **OpenGL ES** Frame Generation (**64-bit Vulkan** Frame Gen works without Zygisk).
 - **LSPosed + Core Patch:** Recommended on HyperOS if your ROM enforces strict system app signature checks.
 
 ---
 
 ## Installation
 
-1. Download **`SharkNexus-HyperOS-v2.8-Lite.zip`** or **`SharkNexus-HyperOS-v2.8.zip`** from [**Releases**](https://github.com/Franciiscodev/sharknexus/releases).
+1. Download **`SharkNexus-v3.0-Lite.zip`** or **`SharkNexus-v3.0.zip`** from [**Releases**](https://github.com/Franciiscodev/sharknexus/releases).
 2. Open **Magisk**, **KernelSU** → **Modules** → **Install from storage** and flash the `.zip`.
 3. Follow the on-screen **Volume key** prompts to include or skip optional add-ons *(auto-selects Yes after 5s)*.
 4. **Reboot your device.**
@@ -111,7 +111,7 @@ Two packages are published on [**GitHub Releases**](https://github.com/Franciisc
 > [!IMPORTANT]
 > **KernelSU users:** If any Black Shark app doesn't open, go to **App Profiles** in your root manager, select the `com.blackshark.*` apps, and turn **OFF `Unmount modules`** (do **not** grant them root access).
 
-**To uninstall:** Remove or disable **Shark Nexus (HyperOS)** in your root manager and reboot — everything restores back to stock automatically.
+**To uninstall:** Remove or disable **Shark Nexus (HyperOS / AOSP)** in your root manager and reboot — everything restores back to stock automatically.
 
 ---
 
@@ -123,7 +123,7 @@ The real-time Frame Generation & Graphics Engine powering Shark Nexus is availab
 - **AFME Foundation:** [**IRedDragonICY**](https://github.com/IRedDragonICY) (Apache-2.0) — optical-flow & frame-generation architecture.
 - **FrameFX Foundation:** **Yasvara** — graphics layer pipeline & concepts.
 - **Upscaling:** **Qualcomm** — Snapdragon Game Super Resolution (SGSR).
-- **Original Gaming Suite Assets:** **Black Shark Technology (Nanchang) Co., Ltd.** *(unofficial, non-commercial community port for rooted HyperOS devices)*.
+- **Original Gaming Suite Assets:** **Black Shark Technology (Nanchang) Co., Ltd.** *(unofficial, non-commercial community port for rooted HyperOS & AOSP devices)*.
 - **Maintainers:** Telegram `@frcdev` · QQ `@Shark` · [**t.me/sharknexus**](https://t.me/sharknexus)
 
 > Provided as-is for community use. Always keep a backup before flashing root modules.

@@ -116,6 +116,11 @@ process_one_command_file() {
       GAME_SESSION\ 0*|GAME_SESSION\ OFF*) batch_last_gs_on=0 ;;
     esac
   done < "$proc_file"
+  # [SHARK-PATCH] v3.0-aosp: Pre-warm passive corner monitor immediately when GAME_SESSION 1 is queued
+  # so ART cold-start overlaps with game profile/network/display setup instead of lagging 3-5s behind.
+  if [ "$batch_last_gs_on" -gt 0 ]; then
+    start_corner_monitor
+  fi
   cur_ln=0
   processed=0
   # [SHARK-PATCH] v2.6-nexus Rev.4: Read command queue from dedicated FD 3 so child Android CLI tools

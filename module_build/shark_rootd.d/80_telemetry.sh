@@ -43,8 +43,8 @@ write_telemd_ctrl_state() {
   fi
   printf '%s\n' \
     "daemon_ver=2.6.0" \
-    "module_ver=${MODULE_VER:-v2.8-nexus}" \
-    "module_ver_code=${MODULE_VER_CODE:-32}" \
+    "module_ver=${MODULE_VER:-v3.0-nexus}" \
+    "module_ver_code=${MODULE_VER_CODE:-33}" \
     "daemon_pid=$$" \
     "monitor_overlay_active=${MONITOR_OVERLAY_ACTIVE:-0}" \
     "bypass_node=${BYPASS_NODE}" \
@@ -465,8 +465,8 @@ EOF
 
   cat > "$STATE_TMP" <<EOF
 daemon_ver=2.6.0
-module_ver=${MODULE_VER:-v2.8-nexus}
-module_ver_code=${MODULE_VER_CODE:-32}
+module_ver=${MODULE_VER:-v3.0-nexus}
+module_ver_code=${MODULE_VER_CODE:-33}
 stream_live=${STREAM_LIVE_ACTIVE:-0}
 corner_monitor=${CORNER_MON_ACTIVE:-0}
 last_clean_ram_mb=${LAST_CLEAN_RAM_MB:-0}

@@ -10,7 +10,7 @@ restore_refresh_rate() {
   def_peak="$(get_default_line "REFRESH_PEAK")"
   def_min="$(get_default_line "REFRESH_MIN")"
   cmd display clear-user-preferred-display-mode >/dev/null 2>&1
-  restore_setting_key "secure" "miui_refresh_rate" "$def_miui"
+  [ "$ROM_FLAVOR" != "AOSP" ] && restore_setting_key "secure" "miui_refresh_rate" "$def_miui"
   restore_setting_key "secure" "user_refresh_rate" "$def_sec_user"
   restore_setting_key "system" "user_refresh_rate" "$def_user"
   restore_setting_key "system" "peak_refresh_rate" "$def_peak"
@@ -63,7 +63,7 @@ apply_refresh_rate() {
       mode_h="${mode_wh##* }"
       case "$mode_w" in ''|*[!0-9]*) mode_w="$DISP_W" ;; esac
       case "$mode_h" in ''|*[!0-9]*) mode_h="$DISP_H" ;; esac
-      settings put secure miui_refresh_rate "$hz" </dev/null >/dev/null 2>&1
+      [ "$ROM_FLAVOR" != "AOSP" ] && settings put secure miui_refresh_rate "$hz" </dev/null >/dev/null 2>&1
       settings put secure user_refresh_rate "$hz" </dev/null >/dev/null 2>&1
       settings put system user_refresh_rate "$hz" </dev/null >/dev/null 2>&1
       settings put system peak_refresh_rate "${hz}.0" </dev/null >/dev/null 2>&1

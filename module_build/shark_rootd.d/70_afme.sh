@@ -56,8 +56,26 @@ detect_afme_engine() {
   if [ -f /product/lib64/vulkan/libVkLayer_AFME.so ]; then
     AFME_VK_READY=1
   fi
+  # [SHARK-PATCH] v3.0-aosp: Require an active/enabled Zygisk runtime (ReZygisk / Zygisk Next / Magisk Zygisk)
+  # before reporting OpenGL ES AFME ready, preventing false VK+GL status on AOSP without Zygisk.
   if [ -f /data/local/debug/gles/libAFME_layer.so ]; then
-    AFME_GL_READY=1
+    _zyg_ok=0
+    if pidof zygiskd rezygiskd >/dev/null 2>&1; then
+      _zyg_ok=1
+    else
+      for _zm in /data/adb/modules/zygisksu /data/adb/modules/rezygisk /data/adb/modules/zygisk_next /data/adb/modules/neozygisk; do
+        if [ -d "$_zm" ] && [ ! -f "$_zm/disable" ] && [ ! -f "$_zm/remove" ]; then
+          _zyg_ok=1
+          break
+        fi
+      done
+    fi
+    if [ "$_zyg_ok" -eq 0 ] && [ -d /data/adb/magisk ]; then
+      if command -v magisk >/dev/null 2>&1 && magisk --sqlite "SELECT value FROM settings WHERE key='zygisk'" 2>/dev/null | grep -q 'value=1'; then
+        _zyg_ok=1
+      fi
+    fi
+    [ "$_zyg_ok" -eq 1 ] && AFME_GL_READY=1
   fi
   if [ "$AFME_VK_READY" -eq 1 ] || [ "$AFME_GL_READY" -eq 1 ]; then
     AFME_INSTALLED=1
